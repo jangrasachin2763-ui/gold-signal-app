@@ -199,6 +199,148 @@
     </script>
   </div>
 </div>
+<div class="card" id="risk-calculator">
+  <h2>Trader Risk Calculator</h2>
+
+  <p class="small">
+    Sirf estimate ke liye. Account currency USD maani gayi hai.
+    Demo account par test karein.
+  </p>
+
+  <div style="display: grid; gap: 12px;">
+
+    <label>
+      Account balance (USD)
+      <input
+        id="riskBalance"
+        type="number"
+        min="0"
+        step="any"
+        placeholder="Example: 1000"
+        style="width: 100%; padding: 10px; margin-top: 5px;"
+      >
+    </label>
+
+    <label>
+      Risk per trade (%)
+      <input
+        id="riskPercent"
+        type="number"
+        min="0"
+        max="100"
+        step="any"
+        placeholder="Example: 1"
+        style="width: 100%; padding: 10px; margin-top: 5px;"
+      >
+    </label>
+
+    <label>
+      Entry price
+      <input
+        id="riskEntry"
+        type="number"
+        min="0"
+        step="any"
+        placeholder="Example: 3456"
+        style="width: 100%; padding: 10px; margin-top: 5px;"
+      >
+    </label>
+
+    <label>
+      Stop-loss price
+      <input
+        id="riskStop"
+        type="number"
+        min="0"
+        step="any"
+        placeholder="Example: 3446"
+        style="width: 100%; padding: 10px; margin-top: 5px;"
+      >
+    </label>
+
+    <label>
+      Broker contract size — ounces per lot (optional)
+      <input
+        id="riskContract"
+        type="number"
+        min="0"
+        step="any"
+        placeholder="Broker se verify karke daalein"
+        style="width: 100%; padding: 10px; margin-top: 5px;"
+      >
+    </label>
+
+  </div>
+
+  <button id="calculateRisk" type="button">
+    Calculate Risk
+  </button>
+
+  <div
+    id="riskResult"
+    class="notice"
+    aria-live="polite"
+  >
+    Details daalne ke baad Calculate Risk par tap karein.
+  </div>
+
+  <p class="small">
+    Estimate mein spread, commission, slippage, margin aur
+    broker ke minimum lot rules shamil nahi hain.
+  </p>
+</div>
+
+<script>
+  document.getElementById("calculateRisk").addEventListener("click", () => {
+    const balance = Number(document.getElementById("riskBalance").value);
+    const percent = Number(document.getElementById("riskPercent").value);
+    const entry = Number(document.getElementById("riskEntry").value);
+    const stop = Number(document.getElementById("riskStop").value);
+    const contractInput = document.getElementById("riskContract").value;
+    const contract = Number(contractInput);
+    const result = document.getElementById("riskResult");
+
+    if (
+      !Number.isFinite(balance) || balance <= 0 ||
+      !Number.isFinite(percent) || percent <= 0 || percent > 100 ||
+      !Number.isFinite(entry) || entry <= 0 ||
+      !Number.isFinite(stop) || stop <= 0 ||
+      entry === stop
+    ) {
+      result.textContent =
+        "Valid balance, risk percentage, entry aur alag SL daaliye.";
+      return;
+    }
+
+    if (
+      contractInput !== "" &&
+      (!Number.isFinite(contract) || contract <= 0)
+    ) {
+      result.textContent =
+        "Contract size khaali chhodiye ya zero se badi value daaliye.";
+      return;
+    }
+
+    const riskAmount = balance * percent / 100;
+    const priceDistance = Math.abs(entry - stop);
+    const ounces = riskAmount / priceDistance;
+
+    let message =
+      "Estimated risk: $" + riskAmount.toFixed(2) +
+      " | Entry se SL ki distance: $" + priceDistance.toFixed(2) +
+      " | Estimated quantity: " + ounces.toFixed(4) + " ounces";
+
+    if (contractInput !== "") {
+      const lots = ounces / contract;
+      message += " | Estimated size: " + lots.toFixed(4) + " lots";
+    } else {
+      message +=
+        " | Lots dekhne ke liye broker ka contract size daaliye.";
+    }
+
+    result.textContent = message;
+  });
+</script>
 </main>
 
   <script>
