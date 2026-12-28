@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gold Signal App</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #0c111b;
+      color: #edf2fa;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    h1 { color: #f5c65b; margin-bottom: 4px; }
+    h2 { font-size: 18px; margin-top: 24px; }
+    p { line-height: 1.5; }
+
+    .notice, .card {
+      background: #182131;
+      border: 1px solid #29364c;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .notice {
+      border-color: #aa8132;
+      color: #ffe1a0;
+    }
+
+    .status {
+      color: #f5c65b;
+      font-weight: bold;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+      background: #101827;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: #f5c65b;
+      color: #111;
+      font-weight: bold;
+      padding: 10px 14px;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tool {
+      background: #182131;
+      border: 1px solid #29364c;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 72px;
+    }
+
+    .tool span {
+      display: block;
+      font-size: 12px;
+      color: #a6b3c8;
+      margin-top: 6px;
+    }
+
+    .small { font-size: 13px; color: #a6b3c8; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Gold Signal App</h1>
+    <p class="small">XAUUSD research aur alert prototype</p>
+
+    <div class="notice">
+      <strong>DEMO MODE:</strong> Chart ka data banawati hai.
+      Ye live price, real signal ya trading advice nahi hai.
+    </div>
+
+    <div class="card">
+      <strong>XAUUSD Chart — Demo</strong>
+      <p class="small">
+        Colored bands sirf chart ke example high aur low zones hain.
+        Ye actual market liquidity nahi dikhate.
+      </p>
+
+      <canvas id="chart"></canvas>
+
+      <button id="toggleZones" type="button">
+        Zones hide/show karein
+      </button>
+    </div>
+
+    <div class="card">
+      <strong>Signal status</strong>
+      <p class="status">NO LIVE SIGNAL</p>
+      <p class="small">
+        Entry, SL aur TP live data aur tested strategy connect
+        karne ke baad hi dikhaye jayenge.
+      </p>
+    </div>
+
+    <h2>11 Trader Tools</h2>
+    <div class="grid">
+      <div class="tool">Trader Scanner<span>Coming soon</span></div>
+      <div class="tool">Trader News<span>Data connection pending</span></div>
+      <div class="tool">Trader Entry<span>Coming soon</span></div>
+      <div class="tool">Trader Exit<span>Coming soon</span></div>
+      <div class="tool">Trader Time Machine<span>Coming soon</span></div>
+      <div class="tool">Trader Risk<span>Coming soon</span></div>
+      <div class="tool">Trader Budget<span>Coming soon</span></div>
+      <div class="tool">Trader Broker<span>Coming soon</span></div>
+      <div class="tool">Trader Alerts<span>Coming soon</span></div>
+      <div class="tool">Trader Analyst<span>Coming soon</span></div>
+      <div class="tool">Trader Pelosi<span>Data connection pending</span></div>
+    </div>
+
+    <h2>Analysis Features</h2>
+    <div class="grid">
+      <div class="tool">Liquidity Sweep<span>Coming soon</span></div>
+      <div class="tool">Market Intelligence<span>Coming soon</span></div>
+      <div class="tool">Risk Engine<span>Coming soon</span></div>
+      <div class="tool">Liquidity Engine<span>Coming soon</span></div>
+      <div class="tool">Sentiment Engine<span>Coming soon</span></div>
+      <div class="tool">Heatmap Zones<span>Demo chart only</span></div>
+      <div class="tool">Footprint<span>Data unavailable</span></div>
+    </div>
+
+    <p class="small">
+      Version 1 demo · No broker connection · No automatic trades
+    </p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    const toggleButton = document.getElementById("toggleZones");
+
+    let showZones = true;
+
+    // Ye numbers sirf chart ka demo dikhane ke liye hain.
+    const closes = [
+      44, 47, 45, 49, 52, 50, 54, 53, 57, 55,
+      58, 56, 53, 55, 52, 49, 51, 54, 52, 56,
+      59, 57, 60, 58, 55, 57, 54, 56, 59, 61
+    ];
+
+    function drawChart() {
+      const width = canvas.clientWidth;
+      const height = 260;
+      const scale = window.devicePixelRatio || 1;
+
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+      ctx.fillStyle = "#101827";
+      ctx.fillRect(0, 0, width, height);
+
+      // Horizontal grid lines
+      ctx.strokeStyle = "#253247";
+      ctx.lineWidth = 1;
+
+      for (let y = 30; y < height; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Demo heatmap bands, not real market depth.
+      if (showZones) {
+        ctx.fillStyle = "rgba(237, 87, 87, 0.20)";
+        ctx.fillRect(0, 48, width, 30);
+
+        ctx.fillStyle = "rgba(57, 195, 137, 0.20)";
+        ctx.fillRect(0, 185, width, 30);
+      }
+
+      const min = 38;
+      const max = 67;
+      const top = 18;
+      const bottom = height - 18;
+
+      function yFor(value) {
+        return bottom - ((value - min) / (max - min)) * (bottom - top);
+      }
+
+      const step = width / closes.length;
+      const bodyWidth = Math.max(3, step * 0.55);
+
+      closes.forEach((close, i) => {
+        const open = i === 0 ? close - 1 : closes[i - 1];
+        const high = Math.max(open, close) + 1.4;
+        const low = Math.min(open, close) - 1.4;
+        const x = step * i + step / 2;
+        const rising = close >= open;
+
+        ctx.strokeStyle = rising ? "#43c790" : "#ef7272";
+        ctx.fillStyle = ctx.strokeStyle;
+
+        ctx.beginPath();
+        ctx.moveTo(x, yFor(high));
+        ctx.lineTo(x, yFor(low));
+        ctx.stroke();
+
+        const bodyTop = Math.min(yFor(open), yFor(close));
+        const bodyHeight = Math.max(2, Math.abs(yFor(open) - yFor(close)));
+
+        ctx.fillRect(x - bodyWidth / 2, bodyTop, bodyWidth, bodyHeight);
+      });
+
+      ctx.fillStyle = "#e4e9f2";
+      ctx.font = "12px Arial";
+      ctx.fillText("DEMO DATA — NOT LIVE", 10, 18);
+    }
+
+    toggleButton.addEventListener("click", () => {
+      showZones = !showZones;
+      drawChart();
+    });
+
+    window.addEventListener("resize", drawChart);
+    drawChart();
+  </script>
+</body>
+</html>
